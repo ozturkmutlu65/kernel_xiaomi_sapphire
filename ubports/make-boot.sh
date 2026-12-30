@@ -24,7 +24,7 @@ case $MODE in
 esac
 
 for t in python3 git curl cpio gzip patch depmod; do
-	command -v $t >/dev/null || [ -x /sbin/$t ] || die "$t yok (apt install python3 git curl cpio gzip patch kmod)"
+	command -v $t >/dev/null || [ -x /sbin/$t ] || die "$t yok (source ubports/get-tools.sh)"
 done
 PATH=$PATH:/sbin:/usr/sbin
 KERNEL=$KERNEL_OUT/arch/arm64/boot/Image
@@ -46,7 +46,7 @@ fi
 
 echo "== Modul uyumu"
 python3 "$HERE/check-modules.py" "$SYMVERS" "$WORK"/prebuilt/{vendor_ramdisk,vendor_dlkm,system_dlkm} ||
-	die "bu kernel hazir modulleri yukleyemez. pahole kurulu mu? (apt install dwarves, sonra kernel'i bastan derle)"
+	die "bu kernel hazir modulleri yukleyemez. once "source ubports/get-tools.sh" calistir, out klasorunu silip kernel'i bastan derle"
 
 pack() { (cd "$1" && find . | LC_ALL=C sort | cpio -o -H newc -R 0:0 --quiet | gzip -9n) >"$2"; }
 
