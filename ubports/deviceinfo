@@ -43,6 +43,6 @@ deviceinfo_has_recovery_partition="false"
 
 # Rootfs, super icindeki system bolumune yazilir
 deviceinfo_rootfs_image_sector_size="4096"
-deviceinfo_system_partition_size="3584M"
+deviceinfo_system_partition_size="4500M"
 deviceinfo_super_partition_size="7516192768"
 deviceinfo_super_partition_group="xiaomi_dynamic_partitions"
