@@ -41,8 +41,8 @@ struct fanotify_info {
 	/* size of dir_fh/file_fh including fanotify_fh hdr size */
 	u8 dir_fh_totlen;
 	u8 file_fh_totlen;
-	u8 name_len;
-	u8 pad;
+	/* Some filesystems have names longer than NAME_MAX */
+	u16 name_len;
 	unsigned char buf[];
 	/*
 	 * (struct fanotify_fh) dir_fh starts at buf[0]
