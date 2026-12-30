@@ -1,0 +1,69 @@
+--- a/scripts/halium
++++ b/scripts/halium
+@@ -20,9 +20,27 @@
+ 	# Puts panic reason into kmsg and then starts the panic handlers
+ 	REASON="$1"
+ 	tell_kmsg "PANIC for reason: $REASON"
++	wait_for_udc
+ 	panic $REASON
+ }
+ 
++get_slot_suffix() {
++	# Boot header v4: the bootloader passes androidboot.* in /proc/bootconfig
++	suffix=$(sed -n 's/^androidboot\.slot_suffix = "\(.*\)"$/\1/p' /proc/bootconfig 2>/dev/null | tail -1)
++	[ -z "$suffix" ] && suffix=$(grep -o 'androidboot\.slot_suffix=..' /proc/cmdline | tail -1 | cut -d "=" -f2)
++	echo "$suffix"
++}
++
++wait_for_udc() {
++	# The USB controller is a module: give it time before the telnet shell needs it
++	i=0
++	while [ -z "$(ls /sys/class/udc 2>/dev/null)" ] && [ $i -lt 20 ]; do
++		sleep 1
++		i=$((i + 1))
++	done
++	tell_kmsg "UDC after ${i}s: $(ls /sys/class/udc 2>/dev/null)"
++}
++
+ identify_boot_mode() {
+ 	# Our current list of supported boot modes:
+ 	## BOOT_MODE = halium and android
+@@ -164,7 +182,7 @@
+ 	tell_kmsg "checking fstab $fstab for additional mount points"
+ 
+ 	# On systems with A/B partition layout, current slot is provided via cmdline parameter.
+-	ab_slot_suffix=$(grep -o 'androidboot\.slot_suffix=..' /proc/cmdline | tail -1 | cut -d "=" -f2)
++	ab_slot_suffix=$(get_slot_suffix)
+ 	[ ! -z "$ab_slot_suffix" ] && tell_kmsg "A/B slot system detected! Slot suffix is $ab_slot_suffix"
+ 
+ 	cat ${fstab} | while read line; do
+@@ -432,7 +450,7 @@
+ 		set -- $line
+ 		# Skip commented entries
+ 		[ "$1" = "#" ] && continue
+-		modprobe -a "$1"
++		modprobe -a "${1%.ko}" || tell_kmsg "module $1 failed to load"
+ 	done
+ 
+ 	cd -
+@@ -455,6 +473,11 @@
+ 	tell_kmsg "Finished loading kernel modules"
+ 	sleep 1
+ 
++	# Test images: stop here, before anything touches userdata or super
++	if grep -qw halium.break=modules /proc/cmdline; then
++		halium_panic "halium.break=modules"
++	fi
++
+ 	# Mount root
+ 	#
+ 	# Create a temporary mountpoint for the bindmount
+@@ -472,7 +495,7 @@
+ 	done
+ 
+ 	# On systems with A/B partition layout, current slot is provided via cmdline parameter.
+-	ab_slot_suffix=$(grep -o 'androidboot\.slot_suffix=..' /proc/cmdline | tail -1 | cut -d "=" -f2)
++	ab_slot_suffix=$(get_slot_suffix)
+ 	if [ -z "$path" ] && [ ! -z "$ab_slot_suffix" ] ; then
+ 		tell_kmsg "Searching for A/B data partition on slot $ab_slot_suffix."
+ 

@@ -1,0 +1,6 @@
+sapphire:
+  Vendor: Xiaomi
+  PrettyName: Redmi Note 13 4G
+  DeviceType: phone
+  GridUnit: 21
+  OfonoPlugin: binder
