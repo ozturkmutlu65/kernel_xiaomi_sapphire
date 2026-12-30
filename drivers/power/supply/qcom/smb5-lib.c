@@ -2281,7 +2281,7 @@ int smblib_get_prop_batt_status(struct smb_charger *chg,
 		g_touchscreen_usb_pulgin.event_callback();
 	tp_charge_status = usb_online;
 
-	smblib_err(chg, "usb_online=%d, dc_online=%d, stat=%d\n",
+	smblib_dbg(chg, PR_MISC, "usb_online=%d, dc_online=%d, stat=%d\n",
 		usb_online, dc_online, stat);
 
 	if (!usb_online && !dc_online) {
@@ -3564,7 +3564,7 @@ int smblib_get_prop_dc_online(struct smb_charger *chg,
 	/* Xiaomi: no DC input when acting as a source, PD charging via CP */
 	if (chg->typec_mode < QTI_POWER_SUPPLY_TYPEC_SOURCE_DEFAULT) {
 		val->intval = 0;
-		smblib_err(chg, "sink detect\n");
+		smblib_dbg(chg, PR_MISC, "sink detect\n");
 	} else if (chg->pd_active) {
 		val->intval = 1;
 		smblib_dbg(chg, PR_MISC, "force dc online due to pd charge\n");
